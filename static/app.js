@@ -1,4 +1,11 @@
-const API = "/api";
+const IS_STATIC_HOST =
+  !["127.0.0.1", "localhost"].includes(window.location.hostname);
+const API = IS_STATIC_HOST ? "" : "/api";
+const DIRECT_APIS = {
+  cheapshark: "https://www.cheapshark.com/api/1.0",
+  freetogame: "https://www.freetogame.com/api",
+  gamerpower: "https://www.gamerpower.com/api",
+};
 let currentTab = "deals";
 let currentPage = 0;
 let stores = {};
@@ -18,7 +25,17 @@ const FALLBACK_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
 );
 
 async function fetchJson(path) {
-  const res = await fetch(`${API}${path}`, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+  let url = `${API}${path}`;
+  if (IS_STATIC_HOST) {
+    if (path.startsWith("/cheapshark/")) {
+      url = `${DIRECT_APIS.cheapshark}${path.replace("/cheapshark", "")}`;
+    } else if (path.startsWith("/freetogame/")) {
+      url = `${DIRECT_APIS.freetogame}${path.replace("/freetogame", "")}`;
+    } else if (path.startsWith("/gamerpower/")) {
+      url = `${DIRECT_APIS.gamerpower}${path.replace("/gamerpower", "")}`;
+    }
+  }
+  const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
   if (!res.ok) throw new Error(`Сервис вернул HTTP ${res.status}`);
   const data = await res.json();
   if (data && data.error) throw new Error(data.error);
@@ -341,7 +358,7 @@ function openDetail(game) {
       <div class="content"><strong>Описание:</strong> ${esc(game.description || "Описание недоступно.")}</div>
       <div class="modal-actions">
         <a href="https://www.cheapshark.com/redirect?dealID=${esc(game.dealID)}" target="_blank">Купить в магазине</a>
-        <a href="/game/cheapshark?id=${esc(game.dealID)}">Открыть страницу игры</a>
+        ${IS_STATIC_HOST ? "" : `<a href="./game/cheapshark?id=${esc(game.dealID)}">Открыть страницу игры</a>`}
       </div>
     `;
   } else if (game.type === "ftg") {
@@ -360,7 +377,7 @@ function openDetail(game) {
       <div class="screenshot-row">${(game.screenshots || []).map(s => `<img src="${esc(s.url)}" alt="screenshot">`).join("")}</div>
       <div class="modal-actions">
         <a href="${esc(game.freetogame_profile_url)}" target="_blank">Страница на FreeToGame</a>
-        <a href="/game/freetogame?id=${esc(game.id)}">Открыть страницу игры</a>
+        ${IS_STATIC_HOST ? "" : `<a href="./game/freetogame?id=${esc(game.id)}">Открыть страницу игры</a>`}
       </div>
     `;
   } else if (game.type === "gp") {
@@ -380,7 +397,7 @@ function openDetail(game) {
       <div class="modal-actions">
         <a href="${esc(game.open_giveaway_url)}" target="_blank">Получить игру</a>
         ${game.image ? `<img src="${esc(game.image)}" style="width:100%;max-width:300px;margin-top:10px;border:1px solid var(--border)">` : ""}
-        <a href="/game/gamerpower?id=${esc(game.id)}">Открыть страницу игры</a>
+        ${IS_STATIC_HOST ? "" : `<a href="./game/gamerpower?id=${esc(game.id)}">Открыть страницу игры</a>`}
       </div>
     `;
   }

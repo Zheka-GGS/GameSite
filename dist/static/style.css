@@ -110,6 +110,12 @@ body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family
 
 .footer { position:relative; z-index:5; text-align:center; padding:18px; color:var(--muted); font-size:10px; border-top:1px solid var(--border); margin-top:30px; }
 
+.detail-grid { grid-template-columns:minmax(0, 1fr) 340px; gap:22px; }
+@media (max-width: 900px) {
+  .detail-grid { grid-template-columns:1fr; }
+  .detail-grid .dossier { position:static !important; }
+}
+
 .goog-te-banner-frame, .goog-te-balloon-frame, #goog-gt-tt, .skiptranslate { display:none !important; }
 body { top: 0 !important; }
 

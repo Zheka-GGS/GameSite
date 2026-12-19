@@ -1,5 +1,7 @@
 const IS_STATIC_HOST =
-  !["127.0.0.1", "localhost"].includes(window.location.hostname);
+  window.location.hostname.includes("github.io") ||
+  (!["127.0.0.1", "localhost"].includes(window.location.hostname)) ||
+  (window.location.port !== "" && window.location.port !== "5000");
 const API = IS_STATIC_HOST ? "" : "/api";
 const DIRECT_APIS = {
   cheapshark: "https://www.cheapshark.com/api/1.0",
@@ -25,6 +27,73 @@ const FALLBACK_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
 );
 
 async function fetchJson(path) {
+  if (IS_STATIC_HOST) {
+    const [pathname, query = ""] = path.split("?");
+    const params = new URLSearchParams(query);
+    let dataPath = "";
+
+    if (pathname === "/cheapshark/deals") dataPath = "./data/deals.json";
+    else if (pathname === "/cheapshark/stores") dataPath = "./data/stores.json";
+    else if (pathname === "/freetogame/games") dataPath = "./data/freetogame.json";
+    else if (pathname === "/gamerpower/giveaways") dataPath = "./data/gamerpower.json";
+
+    if (dataPath) {
+      const res = await fetch(dataPath, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Не удалось загрузить локальные данные (HTTP ${res.status})`);
+      let data = await res.json();
+      if (!Array.isArray(data)) data = [];
+
+      if (data.length === 0) {
+        let fallbackUrl = "";
+        if (pathname === "/cheapshark/deals") fallbackUrl = `${DIRECT_APIS.cheapshark}/deals?${params}`;
+        else if (pathname === "/cheapshark/stores") fallbackUrl = `${DIRECT_APIS.cheapshark}/stores`;
+        else if (pathname === "/freetogame/games") fallbackUrl = `${DIRECT_APIS.freetogame}/games?${params}`;
+        else if (pathname === "/gamerpower/giveaways") fallbackUrl = `${DIRECT_APIS.gamerpower}/giveaways?${params}`;
+
+        if (fallbackUrl) {
+          try {
+            const fallbackResponse = await fetch(fallbackUrl);
+            if (fallbackResponse.ok) {
+              const fallbackData = await fallbackResponse.json();
+              if (Array.isArray(fallbackData)) data = fallbackData;
+            }
+          } catch (error) {
+            console.warn("Direct API fallback failed", error);
+          }
+        }
+      }
+
+      if (pathname === "/cheapshark/deals") {
+        const title = (params.get("title") || "").trim().toLowerCase();
+        const storeID = params.get("storeID") || "";
+        const onSale = params.get("onSale") || "";
+        data = data.filter(item => {
+          const titleMatch = !title || String(item.title || "").toLowerCase().includes(title);
+          const storeMatch = !storeID || String(item.storeID || "") === storeID;
+          const saleMatch = !onSale || item.isOnSale === "1" || item.isOnSale === 1;
+          return titleMatch && storeMatch && saleMatch;
+        });
+      } else if (pathname === "/freetogame/games") {
+        const platform = params.get("platform") || "";
+        const category = params.get("category") || "";
+        data = data.filter(item => {
+          const platformMatch = !platform || String(item.platform || "").toLowerCase().includes(platform);
+          const categoryMatch = !category || String(item.genre || "").toLowerCase().includes(category);
+          return platformMatch && categoryMatch;
+        });
+      } else if (pathname === "/gamerpower/giveaways") {
+        const type = params.get("type") || "";
+        const platform = params.get("platform") || "";
+        data = data.filter(item => {
+          const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
+          const platformMatch = !platform || String(item.platforms || "").toLowerCase().includes(platform);
+          return typeMatch && platformMatch;
+        });
+      }
+      return data;
+    }
+  }
+
   let url = `${API}${path}`;
   if (IS_STATIC_HOST) {
     if (path.startsWith("/cheapshark/")) {

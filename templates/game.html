@@ -71,7 +71,7 @@
       <a href="/" style="background:var(--red);color:#fff;border:none;padding:8px 16px;font-family:var(--display);letter-spacing:2px;cursor:pointer;text-decoration:none;font-size:12px;">КАТАЛОГ</a>
     </div>
 
-    <div class="grid" style="grid-template-columns:1fr 340px;gap:22px;">
+    <div class="grid detail-grid">
       <div class="card" style="padding:0;border:none;overflow:visible;position:relative;z-index:5;">
         {% if game.source == "cheapshark" and game.thumb %}
           <img src="{{ game.thumb }}" alt="{{ game.title }}" style="width:100%;height:auto;display:block;border:1px solid var(--border);background:#000;">

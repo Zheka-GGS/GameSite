@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAME CATALOG // Игровой каталог</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Share+Tech+Mono&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">GC</div>
+      <div>
+        <div class="brand-title">GAME CATALOG</div>
+        <div class="brand-sub">ИГРОВОЙ КАТАЛОГ // PC // STEAM // GOG // EPIC</div>
+      </div>
+    </div>
+    <div class="clearance">CLEARANCE LEVEL 5</div>
+  </div>
+  <div class="warning-strip">СИСТЕМА ПОИСКА ИГР АКТИВНА // ЦЕНЫ В РЕАЛЬНОМ ВРЕМЕНИ</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="deals" onclick="switchTab('deals')">ПЛАТНЫЕ ИГРЫ</button>
+  <button class="tab" data-tab="freetogame" onclick="switchTab('freetogame')">БЕСПЛАТНЫЕ ИГРЫ</button>
+  <button class="tab" data-tab="gamerpower" onclick="switchTab('gamerpower')">БЕСПЛАТНО СЕЙЧАС</button>
+</nav>
+
+<div class="container">
+
+  <section class="hero" id="hero">
+    <h1 id="hero-title">ПЛАТНЫЕ ПК-ИГРЫ</h1>
+    <div class="hero-sub" id="hero-sub">Поиск по названиям, обложки и актуальные цены</div>
+    <div class="stats" id="hero-stats">0 РЕЗУЛЬТАТОВ</div>
+  </section>
+
+  <section class="controls" id="controls-deals" style="display:block">
+    <div class="control-row">
+      <input type="text" id="search-deals" placeholder="Поиск игры (название...)" autocomplete="off">
+      <select id="store-filter">
+        <option value="">Все магазины</option>
+        <option value="1">Steam</option>
+        <option value="2">GOG</option>
+        <option value="3">Epic Games</option>
+        <option value="7">Humble</option>
+        <option value="15">Fanatical</option>
+      </select>
+      <select id="onsale-filter">
+        <option value="">Все</option>
+        <option value="1">Только со скидкой</option>
+      </select>
+      <button onclick="loadDeals()">ПОИСК</button>
+    </div>
+  </section>
+
+  <section class="controls" id="controls-freetogame" style="display:none">
+    <div class="control-row">
+      <input type="text" id="search-ftg" placeholder="Поиск бесплатной игры..." autocomplete="off">
+      <select id="ftg-platform">
+        <option value="">Все платформы</option>
+        <option value="pc">PC</option>
+        <option value="browser">Браузер</option>
+      </select>
+      <select id="ftg-category">
+        <option value="">Все жанры</option>
+        <option value="shooter">Стрелялки</option>
+        <option value="mmo">MMO</option>
+        <option value="strategy">Стратегии</option>
+        <option value="rpg">RPG</option>
+        <option value="racing">Гонки</option>
+        <option value="sports">Спорт</option>
+        <option value="action">Экшен</option>
+        <option value="indie">Инди</option>
+      </select>
+      <button onclick="loadFtg()">ПОИСК</button>
+    </div>
+  </section>
+
+  <section class="controls" id="controls-gamerpower" style="display:none">
+    <div class="control-row">
+      <input type="text" id="search-gp" placeholder="Поиск раздачи..." autocomplete="off">
+      <select id="gp-type">
+        <option value="">Все типы</option>
+        <option value="game">Игра</option>
+        <option value="dlc">DLC</option>
+        <option value="beta">Бета</option>
+      </select>
+      <select id="gp-platform">
+        <option value="">Все платформы</option>
+        <option value="pc">PC</option>
+        <option value="steam">Steam</option>
+        <option value="epic">Epic</option>
+        <option value="gog">GOG</option>
+      </select>
+      <button onclick="loadGp()">ПОИСК</button>
+    </div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="pagination" id="pagination"></div>
+
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  GAME CATALOG // ДАННЫЕ: CheapShark API &bull; FreeToGame API &bull; GamerPower API // ЦЕНЫ МОГУТ ОТЛИЧАТЬСЯ
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

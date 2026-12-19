@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ game.title if game else "Игра" }} // GAME CATALOG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Share+Tech+Mono&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">GC</div>
+      <div>
+        <div class="brand-title">GAME CATALOG</div>
+        <div class="brand-sub">ИГРОВОЙ КАТАЛОГ // PC // STEAM // GOG // EPIC</div>
+      </div>
+    </div>
+    <a href="/" class="clearance">НАЗАД К КАТАЛОГУ</a>
+  </div>
+  <div class="warning-strip">ДОСЬЕ ИГРЫ // ОТКРЫТАЯ СТРАНИЦА</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab" data-tab="deals" onclick="location.href='/'">ПЛАТНЫЕ ИГРЫ</button>
+  <button class="tab" data-tab="freetogame" onclick="location.href='/?tab=freetogame'">БЕСПЛАТНЫЕ ИГРЫ</button>
+  <button class="tab" data-tab="gamerpower" onclick="location.href='/?tab=gamerpower'">БЕСПЛАТНО СЕЙЧАС</button>
+</nav>
+
+<div class="container">
+  {% if error %}
+    <div class="hero" style="text-align:center;padding:40px 0;">
+      <h1 style="color:var(--red-bright);">ДОСЬЕ НЕ НАЙДЕНО</h1>
+      <div class="hero-sub">{{ error }}</div>
+    </div>
+    <div style="text-align:center;margin:20px 0;">
+      <a href="/" style="background:var(--red);color:#fff;padding:10px 20px;font-family:var(--display);letter-spacing:2px;text-decoration:none;">ВЕРНУТЬСЯ В КАТАЛОГ</a>
+    </div>
+  {% elif game %}
+    <section class="hero" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+      <h1 style="font-size:30px;letter-spacing:3px;">{{ game.title }}</h1>
+      <div class="hero-sub" style="font-family:var(--display);letter-spacing:2px;">
+        {% if game.source == "cheapshark" %}Платная ПК-игра · CheapShark
+        {% elif game.source == "freetogame" %}Бесплатная игра · FreeToGame
+        {% elif game.source == "gamerpower" %}Раздача бесплатно · GamerPower
+        {% endif %} · {{ game.source }}
+      </div>
+    </section>
+
+    <div class="controls" style="margin-bottom:0;display:flex;gap:10px;align-items:center;justify-content:space-between;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        {% if game.source == "cheapshark" %}
+          <span style="font-family:var(--display);letter-spacing:2px;color:var(--amber);font-size:12px;">ЦЕНА: $</span>
+          <span style="font-family:var(--display);font-size:20px;color:var(--red-bright);font-weight:700;">{{ "%.2f"|format(game.salePrice|float) if game.salePrice else "0.00" }}</span>
+          {% if game.normalPrice and game.normalPrice|float > game.salePrice|float %}
+            <span style="font-size:11px;color:var(--muted);text-decoration:line-through;margin-left:6px;">$ {{ "%.2f"|format(game.normalPrice|float) }}</span>
+            <span class="tag" style="font-size:10px;margin-left:6px;">-{{ game.savings }}%</span>
+          {% endif %}
+        {% elif game.source == "gamerpower" %}
+          <span style="font-family:var(--display);letter-spacing:2px;color:var(--amber);font-size:12px;">СТОИМОСТЬ: ${{ game.worth|replace('$','')|replace('  ',' ') }}</span>
+        {% else %}
+          <span class="tag" style="font-size:11px;">БЕСПЛАТНО</span>
+        {% endif %}
+      </div>
+      <a href="/" style="background:var(--red);color:#fff;border:none;padding:8px 16px;font-family:var(--display);letter-spacing:2px;cursor:pointer;text-decoration:none;font-size:12px;">КАТАЛОГ</a>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 340px;gap:22px;">
+      <div class="card" style="padding:0;border:none;overflow:visible;position:relative;z-index:5;">
+        {% if game.source == "cheapshark" and game.thumb %}
+          <img src="{{ game.thumb }}" alt="{{ game.title }}" style="width:100%;height:auto;display:block;border:1px solid var(--border);background:#000;">
+        {% elif game.source == "freetogame" and game.thumbnail %}
+          <img src="{{ game.thumbnail }}" alt="{{ game.title }}" style="width:100%;height:auto;display:block;border:1px solid var(--border);background:#000;">
+        {% elif game.source == "gamerpower" and game.thumbnail %}
+          <img src="{{ game.thumbnail }}" alt="{{ game.title }}" style="width:100%;height:auto;display:block;border:1px solid var(--border);background:#000;">
+        {% else %}
+          <div style="width:100%;height:260px;background:#0a0a0a;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--mono);font-size:11px;">Нет обложки</div>
+        {% endif %}
+        <div style="padding:14px;">
+          <div class="card-num" style="font-size:16px;">
+            #{% if game.source == "cheapshark" %}{{ game.dealID }}{% elif game.source == "freetogame" %}{{ game.id }}{% elif game.source == "gamerpower" %}{{ game.id }}{% endif %}
+          </div>
+          <div class="card-title" style="font-size:14px;min-height:auto;">{% if game.source == "cheapshark" %}[{{ game.store_name or game.storeID }}] {% endif %}{{ game.title }}</div>
+          <div class="card-meta" style="font-size:10px;color:var(--muted);margin-top:8px;">
+            {% if game.source == "cheapshark" %}
+              <span>Сделка: {{ game.dealID }}</span>
+              <span>Metacritic: {{ game.metacriticScore or "—" }}</span>
+            {% elif game.source == "freetogame" %}
+              <span>{{ game.genre or "—" }}</span>
+              <span>{{ game.platform or "—" }}</span>
+            {% elif game.source == "gamerpower" %}
+              <span>{{ game.type or "—" }}</span>
+              <span>{{ game.platforms or "—" }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier" style="position:sticky;top:20px;">
+        <h2 style="font-family:var(--display);color:var(--red-bright);letter-spacing:3px;margin:0 0 10px;font-size:20px;">ДОСЬЕ</h2>
+        <div class="field" style="font-size:12px;">
+          <span class="k">Источник</span><span>
+            {% if game.source == "cheapshark" %}CheapShark API
+            {% elif game.source == "freetogame" %}FreeToGame API
+            {% elif game.source == "gamerpower" %}GamerPower API
+            {% endif %}
+          </span>
+        </div>
+
+        {% if game.source == "cheapshark" %}
+          <div class="field"><span class="k">Магазин</span><span>{{ game.store_name or game.storeID }}</span></div>
+          <div class="field"><span class="k">Цена со скидкой</span><span style="color:var(--amber);font-weight:bold">${{ "%.2f"|format(game.salePrice|float) }}</span></div>
+          <div class="field"><span class="k">Обычная цена</span><span>${{ "%.2f"|format(game.normalPrice|float) }}</span></div>
+          <div class="field"><span class="k">Экономия</span><span>{{ game.savings or 0 }}%</span></div>
+          <div class="field"><span class="k">Оценка сделки</span><span>{{ game.dealRating or "—" }}/10</span></div>
+          <div class="field"><span class="k">Metacritic</span><span>{{ game.metacriticScore or "—" }}</span></div>
+          <div class="field"><span class="k">ID сделки</span><span>{{ game.dealID }}</span></div>
+        {% elif game.source == "freetogame" %}
+          <div class="field"><span class="k">Жанр</span><span>{{ game.genre or "—" }}</span></div>
+          <div class="field"><span class="k">Платформа</span><span>{{ game.platform or "—" }}</span></div>
+          <div class="field"><span class="k">Издатель</span><span>{{ game.publisher or "—" }}</span></div>
+          <div class="field"><span class="k">Разработчик</span><span>{{ game.developer or "—" }}</span></div>
+          <div class="field"><span class="k">Дата выхода</span><span>{{ game.release_date or "—" }}</span></div>
+          <div class="field"><span class="k">ID игры</span><span>{{ game.id }}</span></div>
+        {% elif game.source == "gamerpower" %}
+          <div class="field"><span class="k">Тип</span><span>{{ game.type or "—" }}</span></div>
+          <div class="field"><span class="k">Платформы</span><span>{{ game.platforms or "—" }}</span></div>
+          <div class="field"><span class="k">Оригинальная стоимость</span><span>${{ game.worth|replace('$','') }}</span></div>
+          <div class="field"><span class="k">Опубликовано</span><span>{{ game.published_date or "—" }}</span></div>
+          <div class="field"><span class="k">Завершается</span><span>{{ game.end_date or "—" }}</span></div>
+          <div class="field"><span class="k">ID раздачи</span><span>{{ game.id }}</span></div>
+        {% endif %}
+
+        {% if game.source == "freetogame" and game.screenshots %}
+          <div style="margin:10px 0 6px 0;font-family:var(--display);font-size:11px;letter-spacing:1px;color:var(--amber);text-transform:uppercase;">скриншоты</div>
+          <div class="screenshot-row">
+            {% for s in game.screenshots %}
+              <img src="{{ s.url }}" alt="screenshot">
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div style="margin-top:12px;">
+          <div class="field" style="font-size:12px;"><span class="k">Описание</span></div>
+          <div class="content" style="font-size:13px;line-height:1.7;color:#e0e0e0;white-space:pre-wrap;">
+            {% if game.source == "cheapshark" %}{{ game.description or "Описание недоступно." }}
+            {% elif game.source == "freetogame" %}{{ game.short_description or "Описание недоступно." }}
+            {% elif game.source == "gamerpower" %}{{ game.description or "Описание недоступно." }}
+            {% endif %}
+          </div>
+        </div>
+
+        {% if game.source == "gamerpower" and game.instructions %}
+          <div style="margin-top:10px;">
+            <div class="field" style="font-size:12px;"><span class="k">Инструкция</span></div>
+            <div class="content" style="font-size:13px;line-height:1.7;color:#e0e0e0;white-space:pre-wrap;">{{ game.instructions }}</div>
+          </div>
+        {% endif %}
+
+        <div class="modal-actions" style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+          {% if game.source == "cheapshark" and game.dealID %}
+            <a href="https://www.cheapshark.com/redirect?dealID={{ game.dealID }}" target="_blank" style="text-align:center;">Купить в магазине (CheapShark)</a>
+          {% elif game.source == "freetogame" and game.freetogame_profile_url %}
+            <a href="{{ game.freetogame_profile_url }}" target="_blank" style="text-align:center;">Страница на FreeToGame</a>
+          {% elif game.source == "gamerpower" and game.open_giveaway_url %}
+            <a href="{{ game.open_giveaway_url }}" target="_blank" style="text-align:center;">Получить игру (GamerPower)</a>
+          {% endif %}
+          <a href="/" style="background:transparent;color:var(--muted);border:1px solid var(--border);text-align:center;">Вернуться в каталог</a>
+        </div>
+
+        {% if game.source == "gamerpower" and game.image %}
+          <div style="margin-top:12px;border:1px solid var(--border);background:#0a0a0a;">
+            <img src="{{ game.image }}" alt="promo" style="width:100%;height:auto;display:block;">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<footer class="footer">
+  GAME CATALOG // ДОСЬЕ: {{ game.source if game else "" }} API // ЦЕНЫ МОГУТ ОТЛИЧАТЬСЯ
+</footer>
+
+<script>
+// remember active tab from query
+const params = new URLSearchParams(location.search);
+if (params.has("tab")) {
+  const t = params.get("tab");
+  const map = { freetogame: "freetogame", gamerpower: "gamerpower" };
+  // no-op on detail page; kept for compatibility
+}
+</script>
+</body>
+</html>

@@ -14,8 +14,11 @@ python app.py
 
 ## GitHub Pages
 
-Перед первым развёртыванием откройте
-`Settings -> Pages -> Build and deployment -> Source -> GitHub Actions`.
-
 Изменения в ветке `main` или `master` запускают workflow
 `.github/workflows/deploy-pages.yml`.
+
+Workflow создаёт ветку `gh-pages` и публикует в ней собранный каталог `dist`.
+После первого успешного запуска выберите источник страниц:
+
+`Settings -> Pages -> Build and deployment -> Source -> Deploy from a branch`,
+затем ветка `gh-pages`, папка `/ (root)`.
